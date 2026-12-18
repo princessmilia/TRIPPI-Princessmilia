@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIPPI | Sistem Perhitungan Kelayakan Investasi</title>
+<style>
+:root{--pink:#f8dce8;--panel:#fff0f5;--ink:#47313b;--deep:#873b5d;--line:#edc4d5;--muted:#765d69}
+*{box-sizing:border-box}body{margin:0;background:var(--pink);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:26px 16px 22px;text-align:center;background:#f4c6d9;color:var(--deep);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:clamp(2rem,7vw,3rem);letter-spacing:1px}header p{margin:6px 0 0;font-weight:650}header small{display:block;margin-top:5px}
+.wrap{max-width:920px;margin:20px auto;padding:0 14px 40px}.shell{background:#fcebf2;border-radius:24px;padding:14px;box-shadow:0 8px 25px #a75b7a18}
+nav{display:grid;gap:10px}.navbtn{border:0;border-radius:15px;padding:16px 18px;display:flex;align-items:center;gap:14px;text-align:left;font-size:1.02rem;font-weight:750;color:#fff;cursor:pointer;min-height:66px}
+.navbtn b{font-size:1.4rem;color:#49323d;min-width:35px}.navbtn span:last-child{flex:1}.navbtn:focus,.navbtn:hover{outline:3px solid #fff;filter:brightness(1.03)}
+.c1{background:#e57373}.c2{background:#ffb74d}.c3{background:#fdd835;color:#473b22}.c4{background:#81c784}.c5{background:#64b5f6}.c6{background:#9575cd}
+main{margin-top:16px}.page{display:none;background:#fff8fb;border-radius:18px;padding:20px;border:1px solid var(--line)}.page.active{display:block}
+h2{margin:0 0 14px;color:var(--deep)}h3{color:var(--deep);margin:18px 0 8px}.muted{color:var(--muted);font-size:.93rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font-weight:650;font-size:.92rem;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #d9b4c5;border-radius:10px;background:white;color:var(--ink);font:inherit}
+.field{margin-bottom:12px}.btn{background:#873b5d;color:white;border:0;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer;margin:5px 5px 5px 0}.btn.secondary{background:#e9c3d3;color:#553547}
+table{width:100%;border-collapse:collapse;margin:10px 0;background:white;border-radius:10px;overflow:hidden}th,td{padding:9px;border:1px solid #ead1dc;text-align:left;font-size:.92rem}th{background:#f5d9e5}
+.resultgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:15px}.result{background:#fcebf2;border:1px solid var(--line);padding:13px;border-radius:12px}.result strong{display:block;color:var(--deep);font-size:1.3rem;margin:5px 0}.status{font-weight:800}.good{color:#237443}.bad{color:#b42335}.even{color:#946200}.notice{background:#fff1cf;border:1px solid #efd78e;padding:12px;border-radius:10px;margin:12px 0}
+.summary{background:#f8dce8;border:1px solid var(--line);border-radius:12px;padding:15px;line-height:1.6}.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px}
+@media(max-width:520px){.page{padding:15px}.navbtn{min-height:60px;padding:13px}.shell{padding:10px}}
+.formula{background:#fff0f5;border:1px solid #e8b5cb;border-radius:12px;padding:12px 16px;margin:10px 0 14px}.equation{font-size:1.08rem;font-weight:700;text-align:center;color:#813b5a;margin:8px 0;overflow-wrap:anywhere}
+/* Portal login TRIPPI */
+#portalGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(135deg,#f7e8ed 0%,#eadde1 55%,#d9cbd0 100%);}
+#portalGate .portal-card{width:min(100%,890px);min-height:600px;background:rgba(255,255,250,.88);border-radius:34px;padding:72px 7% 58px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 18px 55px rgba(75,43,55,.10);text-align:center;color:#302b2d;}
+#portalGate .portal-title{font-size:clamp(3.4rem,9vw,5.7rem);line-height:1;font-weight:900;letter-spacing:2px;color:#874b5b;margin:0 0 46px;}
+#portalGate .portal-pill{display:inline-block;border:1px solid #ead5dc;background:#fff8fa;border-radius:999px;padding:13px 29px;color:#874b5b;font-weight:850;letter-spacing:2px;font-size:1.05rem;margin-bottom:38px;}
+#portalGate .portal-subtitle{font-size:clamp(1.15rem,3vw,1.8rem);font-weight:850;line-height:1.55;margin:0 0 28px;max-width:650px;}
+#portalGate label{width:100%;max-width:720px;text-align:left;font-weight:850;font-size:1.05rem;margin-bottom:8px;}
+#portalGate input{width:100%;max-width:720px;padding:20px 18px;border:1px solid #d9cbd0;border-radius:18px;background:#fff;color:#47313b;text-align:center;font-size:1.25rem;letter-spacing:3px;}
+#portalGate .portal-submit{width:100%;max-width:700px;margin-top:24px;padding:20px;border:0;border-radius:18px;background:#35131d;color:white;font-size:1.15rem;font-weight:850;cursor:pointer;}
+#portalGate .portal-error{min-height:24px;margin:14px 0 0;color:#b42335;font-weight:700;}
+#appContent.portal-locked{display:none;}
+@media(max-width:600px){#portalGate .portal-card{min-height:0;padding:54px 7%;border-radius:25px}#portalGate .portal-title{margin-bottom:34px}#portalGate .portal-pill{margin-bottom:28px}}
+
+</style>
+</head>
+<body>
+<section id="portalGate" aria-label="Portal TRIPPI">
+  <div class="portal-card">
+    <h1 class="portal-title">TRIPPI</h1>
+    <div class="portal-pill">PORTAL TRIPPI</div>
+    <p class="portal-subtitle">SISTEM PERHITUNGAN KELAYAKAN<br>INVESTASI</p>
+    <label for="portalCode">MASUKKAN KODE</label>
+    <input id="portalCode" type="password" inputmode="numeric" autocomplete="off" placeholder="CONTOH: 123456" maxlength="6">
+    <button class="portal-submit" id="portalContinue" type="button">LANJUTKAN</button>
+    <p class="portal-error" id="portalError" aria-live="polite"></p>
+  </div>
+</section>
+<div id="appContent" class="portal-locked">
+<header><h1>TRIPPI</h1><p>Sistem Perhitungan Kelayakan Investasi</p><div style="display:inline-block;margin-top:9px;padding:6px 14px;border:1px solid #d99bb6;border-radius:999px;background:#fff0f5;color:#873b5d;font-weight:800;letter-spacing:1px">CAPITAL BUDGETING</div><small style="display:block;margin-top:8px">Payback Period (PP) · Net Present Value (NPV) · Profitability Index (PI)</small></header>
+<div class="wrap">
+<div class="shell">
+<nav aria-label="Menu utama">
+<button class="navbtn c1" data-page="identitas"><b>01</b><span>Identitas Mahasiswa</span><span>›</span></button>
+<button class="navbtn c2" data-page="hitung"><b>02</b><span>Sistem Perhitungan</span><span>›</span></button>
+<button class="navbtn c3" data-page="kesimpulan"><b>03</b><span>Kesimpulan</span><span>›</span></button>
+<button class="navbtn c4" data-page="sasaran"><b>04</b><span>Sasaran Pengguna Sistem</span><span>›</span></button>
+<button class="navbtn c5" data-page="panduan"><b>05</b><span>Panduan Penggunaan</span><span>›</span></button>
+<button class="navbtn c6" data-page="umkm"><b>06</b><span>Penjelasan untuk UMKM</span><span>›</span></button>
+</nav>
+<main>
+<section class="page active" id="identitas"><h2>Identitas Mahasiswa</h2><p class="muted">Isi identitas pembuat sistem. Informasi ini tersimpan pada perangkat selama halaman tetap terbuka.</p>
+<div class="grid"><div class="field"><label for="nama">Nama mahasiswa</label><input id="nama" placeholder="Masukkan nama"></div><div class="field"><label for="nim">NIM</label><input id="nim" placeholder="Masukkan NIM"></div><div class="field"><label for="kelas">Kelas</label><input id="kelas" placeholder="Masukkan kelas"></div><div class="field"><label for="prodi">Program studi</label><input id="prodi" placeholder="Masukkan program studi"></div></div><button class="btn" id="saveIdentity">Simpan identitas</button><p id="identityMsg" class="muted" aria-live="polite"></p></section>
+
+<section class="page" id="hitung"><h2>Sistem Perhitungan Investasi</h2><p class="muted">Masukkan modal awal dan perkiraan arus kas bersih setiap tahun. Arus kas bersih adalah uang masuk dikurangi pengeluaran usaha terkait, bukan omzet saja.</p>
+<div class="grid">
+<div class="field"><label for="investment">Modal awal / investasi (Rp)</label><input type="number" id="investment" min="1" step="any" value="20000000"></div>
+<div class="field"><label for="rate">Tingkat keuntungan acuan / discount rate (%)</label><input type="number" id="rate" min="0" max="100" step="any" value="10"></div>
+<div class="field"><label for="limit">Batas waktu pengembalian modal (tahun)</label><input type="number" id="limit" min="0" step="any" value="3"></div>
+</div>
+<h3>Perkiraan arus kas bersih per tahun</h3><p class="muted">Isi nilai uang bersih yang diperkirakan diterima setiap tahun. Tambah atau hapus tahun sesuai kebutuhan.</p>
+<div id="cashRows"></div><button class="btn secondary" id="addYear">+ Tambah tahun</button><button class="btn" id="calculate">Hitung PP, NPV, dan PI</button>
+<div id="calcWarning" class="notice hidden" role="alert"></div><div id="results" class="hidden">
+<div class="resultgrid">
+<div class="result"><span>Payback Period (PP)</span><strong id="ppVal">-</strong><span id="ppStatus" class="status"></span><p id="ppExplain" class="muted"></p></div>
+<div class="result"><span>Net Present Value (NPV)</span><strong id="npvVal">-</strong><span id="npvStatus" class="status"></span><p id="npvExplain" class="muted"></p></div>
+<div class="result"><span>Profitability Index (PI)</span><strong id="piVal">-</strong><span id="piStatus" class="status"></span><p id="piExplain" class="muted"></p></div>
+</div>
+<h3>Rincian perhitungan tahunan</h3>
+<div style="overflow-x:auto">
+<table id="annualTable">
+<thead><tr><th>Tahun</th><th>Arus Kas Bersih</th><th>Faktor Diskonto</th><th>Present Value (Nilai Sekarang)</th></tr></thead>
+<tbody id="annualRows"></tbody>
+<tfoot><tr><th colspan="3">Total Present Value Arus Kas Masuk</th><th id="totalPV">-</th></tr></tfoot>
+</table>
+</div>
+<p class="muted">Faktor diskonto dihitung dari 1 ÷ (1 + discount rate) pangkat tahun. Present Value diperoleh dari arus kas bersih dikalikan faktor diskonto.</p>
+<h3>Penilaian keseluruhan</h3><div id="overall" class="summary"></div></div>
+<div class="notice"><b>Kriteria kelayakan:</b><br>PP memenuhi kriteria jika waktu kembali modal tidak melebihi batas waktu yang dimasukkan. NPV lebih dari 0 = layak; NPV sama dengan 0 = impas; NPV kurang dari 0 = tidak layak. PI lebih dari 1 = layak; PI sama dengan 1 = impas; PI kurang dari 1 = tidak layak. Penilaian akhir mengutamakan NPV dan PI, sedangkan PP menjadi pertimbangan tambahan sesuai target waktu pengguna.</div>
+</section>
+
+<section class="page" id="kesimpulan"><h2>Kesimpulan Hasil Perhitungan</h2><p class="muted">Bagian ini mengambil kesimpulan dari perhitungan terakhir pada menu Sistem Perhitungan. Ubah input dan hitung ulang untuk memperbarui kesimpulan.</p><div id="summaryPage" class="summary">Belum ada perhitungan. Silakan isi data pada menu Sistem Perhitungan terlebih dahulu.</div><button class="btn" data-goto="hitung">Buka sistem perhitungan</button></section>
+
+<section class="page" id="sasaran"><h2>Sasaran Pengguna Sistem</h2><p>TRIPPI dapat digunakan oleh berbagai jenis usaha, dengan sasaran utama pelaku UMKM dari skala mikro, kecil, hingga menengah. Sistem ini juga dapat membantu perusahaan menilai rencana investasi.</p>
+<table><thead><tr><th>Pengguna</th><th>Contoh penggunaan</th></tr></thead><tbody><tr><td>UMKM mikro</td><td>Membeli kompor, freezer, atau alat pengemas.</td></tr><tr><td>UMKM kecil</td><td>Membeli mesin produksi atau menambah peralatan.</td></tr><tr><td>UMKM menengah</td><td>Menambah kapasitas produksi atau memperluas usaha.</td></tr><tr><td>Perusahaan</td><td>Membeli mesin, membuka cabang, atau proyek investasi.</td></tr></tbody></table>
+<p class="muted">Usaha skala apa pun perlu memasukkan data atau perkiraan arus kas yang masuk akal. Proyek besar dan kompleks mungkin memerlukan analisis tambahan.</p></section>
+
+<section class="page" id="panduan"><h2>Panduan Penggunaan</h2><ol><li>Buka menu Sistem Perhitungan.</li><li>Masukkan modal awal yang akan dikeluarkan.</li><li>Masukkan tingkat keuntungan acuan (discount rate) dalam persen.</li><li>Masukkan batas waktu pengembalian modal yang diharapkan.</li><li>Isi arus kas bersih untuk setiap tahun. Tambah tahun bila diperlukan.</li><li>Tekan tombol Hitung PP, NPV, dan PI.</li><li>Baca hasil, status, dan keterangan otomatis pada setiap metode.</li><li>Buka menu Kesimpulan untuk melihat ringkasan keputusan.</li></ol><div class="notice">Pastikan angka yang dimasukkan realistis. Perkiraan yang kurang tepat dapat membuat hasil analisis kurang akurat.</div></section>
+
+<section class="page" id="umkm"><h2>Penjelasan dan Panduan Istilah untuk UMKM</h2>
+<p>TRIPPI adalah alat bantu untuk memperkirakan apakah uang yang dikeluarkan untuk membeli peralatan, menambah kapasitas, atau mengembangkan usaha dapat kembali dan memberikan nilai tambah. Penjelasan di bawah ini menggunakan bahasa sehari-hari agar mudah dipahami, sementara nama metode PP, NPV, dan PI tetap dicantumkan agar sesuai dengan istilah keuangan.</p>
+<h3>1. Panduan istilah keuangan</h3>
+<table><thead><tr><th>Istilah keuangan</th><th>Bahasa sederhana untuk UMKM</th><th>Penjelasan</th></tr></thead><tbody>
+<tr><td>Investasi awal / Initial Investment</td><td>Uang awal yang dikeluarkan</td><td>Total biaya untuk membeli alat, mesin, atau mengembangkan usaha.</td></tr>
+<tr><td>Cash Flow</td><td>Uang bersih yang masuk dari usaha</td><td>Aliran uang yang diterima dan dikeluarkan dalam kegiatan usaha.</td></tr>
+<tr><td>Annual Cash Flow</td><td>Uang bersih setiap tahun</td><td>Perkiraan uang bersih yang dihasilkan usaha dalam satu tahun.</td></tr>
+<tr><td>Discount Rate</td><td>Tingkat keuntungan acuan</td><td>Tingkat pengembalian yang disyaratkan atau angka acuan untuk menghitung nilai uang di masa depan dalam nilai sekarang.</td></tr>
+<tr><td>Payback Period (PP)</td><td>Lama waktu sampai modal kembali</td><td>Perkiraan waktu yang dibutuhkan agar modal awal tertutup oleh arus kas bersih.</td></tr>
+<tr><td>Net Present Value (NPV)</td><td>Nilai tambah atau kekurangan investasi</td><td>Selisih antara nilai sekarang penerimaan arus kas dan modal awal.</td></tr>
+<tr><td>Profitability Index (PI)</td><td>Perbandingan hasil investasi dengan modal</td><td>Perbandingan nilai sekarang arus kas yang diterima dengan modal awal.</td></tr>
+<tr><td>Present Value</td><td>Nilai uang dalam hitungan saat ini</td><td>Nilai uang masa depan setelah dihitung menggunakan tingkat diskonto.</td></tr>
+<tr><td>Net Cash Flow</td><td>Uang bersih setelah biaya operasional</td><td>Uang masuk dikurangi biaya operasional yang relevan.</td></tr>
+<tr><td>Investment Feasibility</td><td>Kelayakan rencana investasi</td><td>Penilaian apakah rencana investasi memenuhi kriteria yang digunakan.</td></tr>
+</tbody></table>
+<h3>2. Memahami tiga metode perhitungan</h3>
+<h3>A. PP (Payback Period) – Kapan modal kembali?</h3>
+<div class="formula"><b>Rumus PP (jika cash flow setiap tahun sama):</b><p class="equation">PP = Investasi Awal ÷ Cash Flow Tahunan</p></div>
+<p><b>Arti istilah dalam rumus:</b></p>
+<table><thead><tr><th>Istilah</th><th>Artinya</th></tr></thead><tbody>
+<tr><td>PP (Payback Period)</td><td>Jangka waktu yang dibutuhkan untuk mengembalikan modal awal.</td></tr>
+<tr><td>Investasi Awal</td><td>Jumlah uang yang pertama kali dikeluarkan untuk menjalankan atau mengembangkan usaha.</td></tr>
+<tr><td>Cash Flow Tahunan</td><td>Arus kas bersih yang dihasilkan dalam satu tahun, bukan omzet atau total penjualan.</td></tr>
+</tbody></table>
+<p><b>Catatan:</b> Rumus sederhana ini digunakan jika cash flow setiap tahun jumlahnya sama. Jika jumlah cash flow berbeda-beda, waktu pengembalian modal dihitung dengan mengakumulasikan cash flow setiap tahun sampai modal awal tertutup.</p>
+<p>PP menghitung perkiraan berapa lama waktu yang dibutuhkan sampai uang modal yang dikeluarkan kembali dari uang bersih usaha.</p>
+<p><b>Contoh:</b> Bapak/Ibu mengeluarkan uang Rp20 juta untuk membeli mesin. Dari uang bersih yang dihasilkan usaha setiap tahun, TRIPPI membantu memperkirakan berapa lama waktu yang dibutuhkan sampai modal Rp20 juta tersebut kembali.</p>
+<h3>B. NPV (Net Present Value) – Apakah investasi memberikan nilai tambah?</h3>
+<div class="formula"><b>Rumus NPV:</b><p class="equation">NPV = Σ [CFₜ ÷ (1 + r)ᵗ] − I₀</p></div>
+<p><b>Arti simbol dan istilah dalam rumus:</b></p>
+<table><thead><tr><th>Simbol</th><th>Artinya</th></tr></thead><tbody>
+<tr><td>NPV</td><td>Nilai bersih investasi setelah memperhitungkan nilai waktu uang.</td></tr>
+<tr><td>Σ (sigma)</td><td>Menjumlahkan seluruh nilai arus kas dari setiap periode.</td></tr>
+<tr><td>CFₜ</td><td>Cash flow atau arus kas bersih pada periode ke-t.</td></tr>
+<tr><td>t</td><td>Periode atau tahun keberapa arus kas diterima.</td></tr>
+<tr><td>n</td><td>Jumlah seluruh periode atau tahun yang dihitung.</td></tr>
+<tr><td>r</td><td>Discount rate, yaitu tingkat diskonto atau tingkat pengembalian yang dijadikan acuan.</td></tr>
+<tr><td>(1 + r)ᵗ</td><td>Faktor untuk mengubah arus kas masa depan menjadi nilai saat ini.</td></tr>
+<tr><td>I₀</td><td>Investasi awal atau modal yang dikeluarkan pada awal kegiatan.</td></tr>
+</tbody></table>
+<p>NPV membantu mengetahui apakah nilai sekarang dari uang bersih yang diperkirakan diterima di masa depan lebih besar atau lebih kecil daripada modal yang dikeluarkan sekarang, setelah memperhitungkan nilai waktu uang.</p>
+<p><b>Contoh:</b> Hasil NPV positif berarti berdasarkan perkiraan arus kas dan tingkat keuntungan acuan yang dimasukkan, investasi diperkirakan memberikan nilai tambah. NPV negatif berarti nilai sekarang penerimaan belum menutup modal awal.</p>
+<h3>C. PI (Profitability Index) – Apakah hasilnya sebanding dengan modal?</h3>
+<div class="formula"><b>Rumus PI:</b><p class="equation">PI = Arus Kas Masuk ÷ Investasi Awal</p><p class="muted">Dalam perhitungan sistem ini, arus kas masuk yang digunakan adalah total nilai sekarang (Present Value) dari arus kas bersih setiap tahun.</p></div>
+<p><b>Arti istilah dalam rumus:</b></p>
+<table><thead><tr><th>Istilah</th><th>Artinya</th></tr></thead><tbody>
+<tr><td>PI (Profitability Index)</td><td>Perbandingan nilai sekarang arus kas masuk dengan modal awal.</td></tr>
+<tr><td>Arus Kas Masuk</td><td>Uang bersih yang diperkirakan diterima dari kegiatan usaha atau investasi, yang dalam perhitungan PI terlebih dahulu dihitung nilai sekarangnya.</td></tr>
+<tr><td>Investasi Awal</td><td>Jumlah uang yang pertama kali dikeluarkan untuk menjalankan atau mengembangkan usaha.</td></tr>
+</tbody></table>
+<p>PI membandingkan nilai sekarang dari perkiraan uang bersih yang akan diterima dengan modal awal.</p>
+<p><b>Contoh:</b> PI sebesar 1,20 berarti setiap Rp1 modal sebanding dengan Rp1,20 nilai sekarang arus kas yang diperkirakan diterima. PI bukan persentase keuntungan.</p>
+<h3>3. Contoh data yang dimasukkan</h3>
+<table><thead><tr><th>Data</th><th>Contoh</th><th>Maksudnya</th></tr></thead><tbody>
+<tr><td>Uang awal yang dikeluarkan</td><td>Rp20.000.000</td><td>Biaya untuk membeli mesin atau mengembangkan usaha.</td></tr>
+<tr><td>Uang bersih Tahun 1</td><td>Rp8.000.000</td><td>Perkiraan uang bersih setelah biaya usaha terkait.</td></tr>
+<tr><td>Uang bersih Tahun 2</td><td>Rp9.000.000</td><td>Perkiraan uang bersih tahun kedua.</td></tr>
+<tr><td>Uang bersih Tahun 3</td><td>Rp10.000.000</td><td>Perkiraan uang bersih tahun ketiga.</td></tr>
+<tr><td>Tingkat keuntungan acuan</td><td>10% per tahun</td><td>Angka acuan untuk menghitung nilai sekarang.</td></tr>
+</tbody></table>
+<h3>4. Panduan istilah yang muncul dalam hasil</h3>
+<table><thead><tr><th>Istilah</th><th>Penjelasan sederhana</th></tr></thead><tbody>
+<tr><td>Modal awal</td><td>Uang yang dikeluarkan pertama kali untuk investasi.</td></tr>
+<tr><td>Uang bersih</td><td>Uang yang tersisa setelah dikurangi biaya usaha yang relevan.</td></tr>
+<tr><td>Periode investasi</td><td>Lama waktu rencana investasi dinilai.</td></tr>
+<tr><td>Tingkat keuntungan minimal / acuan</td><td>Tingkat pengembalian yang disyaratkan atau angka yang digunakan sebagai dasar perhitungan nilai sekarang.</td></tr>
+<tr><td>Modal kembali</td><td>Keadaan ketika jumlah arus kas bersih yang terkumpul sudah menutup modal awal.</td></tr>
+<tr><td>Investasi layak</td><td>Hasil perhitungan memenuhi kriteria kelayakan yang digunakan.</td></tr>
+<tr><td>Investasi tidak layak</td><td>Hasil perhitungan belum memenuhi kriteria kelayakan yang digunakan.</td></tr>
+</tbody></table>
+<h3>5. Hal penting agar tidak salah memahami hasil</h3>
+<ul>
+<li><b>Uang bersih bukan omzet.</b> Gunakan perkiraan arus kas bersih setelah memperhitungkan biaya operasional yang relevan, bukan hanya total penjualan.</li>
+<li><b>NPV bukan sekadar keuntungan.</b> NPV adalah selisih nilai sekarang penerimaan arus kas dengan modal awal.</li>
+<li><b>PI bukan persentase keuntungan.</b> PI merupakan perbandingan nilai sekarang penerimaan dengan investasi awal.</li>
+<li><b>Discount rate bukan otomatis sama dengan keuntungan usaha.</b> Angka ini merupakan tingkat pengembalian yang disyaratkan atau acuan untuk menghitung nilai sekarang.</li>
+</ul>
+<div class="notice"><b>Pesan untuk pengguna UMKM:</b> Tidak perlu menghafal istilah keuangan untuk menggunakan TRIPPI. Masukkan data usaha dengan teliti, baca keterangan sederhana yang muncul, lalu gunakan hasilnya sebagai bahan pertimbangan. TRIPPI adalah alat bantu pengambilan keputusan, bukan jaminan investasi pasti berhasil. Hasil analisis bergantung pada kelengkapan dan kewajaran data yang dimasukkan.</div>
+</section>
+</main>
+</div>
+<footer>TRIPPI · Sistem Perhitungan PP, NPV, dan PI</footer>
+</div>
+<script>
+(function(){
+  const gate=document.getElementById('portalGate');
+  const app=document.getElementById('appContent');
+  const code=document.getElementById('portalCode');
+  const error=document.getElementById('portalError');
+  function enterPortal(){
+    if(code.value==='123699'){
+      gate.style.display='none';
+      app.classList.remove('portal-locked');
+    }else{
+      error.textContent='Kode yang dimasukkan belum tepat. Silakan coba lagi.';
+      code.value='';
+      code.focus();
+    }
+  }
+  document.getElementById('portalContinue').addEventListener('click',enterPortal);
+  code.addEventListener('keydown',function(e){if(e.key==='Enter')enterPortal();});
+})();
+</script>
+</div>
+<script>
+const $=id=>document.getElementById(id);let lastSummary=null;
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+$('saveIdentity').addEventListener('click',()=>{$('identityMsg').textContent='Identitas dicatat untuk sesi ini: '+[$('nama').value,$('nim').value,$('kelas').value,$('prodi').value].filter(Boolean).join(' · ');});
+let yearCount=0;
+function addRow(value=''){yearCount++;const d=document.createElement('div');d.className='field grid cashrow';d.innerHTML=`<div><label>Tahun ${yearCount} – arus kas bersih (Rp)</label><input type="number" min="0" step="any" class="cash" placeholder="Contoh: 8000000" value="${value}"></div><div style="align-self:end"><button type="button" class="btn secondary remove">Hapus tahun</button></div>`;d.querySelector('.remove').addEventListener('click',()=>{d.remove();renumber();});$('cashRows').appendChild(d);}
+function renumber(){[...document.querySelectorAll('.cashrow')].forEach((r,i)=>r.querySelector('label').textContent=`Tahun ${i+1} – arus kas bersih (Rp)`);}
+addRow(8000000);addRow(9000000);addRow(10000000);$('addYear').addEventListener('click',()=>addRow());
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+function setStatus(id,text,kind){$(id).textContent=text;$(id).className='status '+kind;}
+function calculate(){
+ const inv=Number($('investment').value), rate=Number($('rate').value)/100, limit=Number($('limit').value), flows=[...document.querySelectorAll('.cash')].map(x=>Number(x.value));
+ $('calcWarning').classList.add('hidden');$('results').classList.add('hidden');
+ if(!(inv>0)||flows.length===0||flows.some(x=>!Number.isFinite(x)||x<0)||!Number.isFinite(rate)||rate<0||rate>1||!Number.isFinite(limit)||limit<0){$('calcWarning').textContent='Periksa kembali input. Modal harus lebih dari nol, arus kas tidak boleh kosong atau negatif, discount rate 0–100%, dan batas PP tidak boleh negatif.';$('calcWarning').classList.remove('hidden');return;}
+ let cumulative=0,pp=null;for(let i=0;i<flows.length;i++){if(cumulative+flows[i]>=inv){pp=i+(inv-cumulative)/flows[i];break;}cumulative+=flows[i];}
+ const annualDetails=flows.map((cf,i)=>{const factor=1/Math.pow(1+rate,i+1);return {year:i+1,cf,factor,pv:cf*factor};});
+ const pv=annualDetails.reduce((s,row)=>s+row.pv,0),npv=pv-inv,pi=pv/inv;
+ $('annualRows').innerHTML=annualDetails.map(row=>`<tr><td>${row.year}</td><td>${rupiah(row.cf)}</td><td>${row.factor.toFixed(4).replace('.',',')}</td><td>${rupiah(row.pv)}</td></tr>`).join('');
+ $('totalPV').textContent=rupiah(pv);
+ const ppText=pp===null?'Belum kembali dalam periode yang dihitung':`${Math.floor(pp)} tahun${Math.round((pp%1)*12)>0?' '+Math.round((pp%1)*12)+' bulan':''}`;
+ const ppOk=pp!==null&&pp<=limit;let ppDesc=pp===null?'Arus kas yang dimasukkan belum cukup untuk mengembalikan modal selama periode perhitungan.':ppOk?`Modal diperkirakan kembali dalam ${ppText}, tidak melebihi batas ${limit} tahun.`:`Modal diperkirakan kembali dalam ${ppText}, lebih lama dari batas ${limit} tahun.`;
+ const npvKind=npv>0?'good':npv<0?'bad':'even',npvStat=npv>0?'LAYAK':npv<0?'TIDAK LAYAK':'IMPAS',npvDesc=npv>0?'NPV positif. Investasi diperkirakan memberikan nilai tambah setelah memperhitungkan nilai waktu uang.':npv<0?'NPV negatif. Nilai sekarang arus kas belum menutup modal awal berdasarkan discount rate yang digunakan.':'NPV sama dengan nol. Investasi berada pada kondisi impas menurut perhitungan NPV.';
+ const piKind=pi>1?'good':pi<1?'bad':'even',piStat=pi>1?'LAYAK':pi<1?'TIDAK LAYAK':'IMPAS',piDesc=pi>1?`PI ${pi.toFixed(2)} lebih dari 1. Nilai sekarang arus kas lebih besar daripada modal awal.`:pi<1?`PI ${pi.toFixed(2)} kurang dari 1. Nilai sekarang arus kas lebih kecil daripada modal awal.`:'PI sama dengan 1. Nilai sekarang arus kas sama dengan modal awal.';
+ $('ppVal').textContent=ppText;setStatus('ppStatus',pp===null?'BELUM KEMBALI':ppOk?'MEMENUHI TARGET':'MELEBIHI TARGET',pp===null?'bad':ppOk?'good':'bad');$('ppExplain').textContent=ppDesc;
+ $('npvVal').textContent=rupiah(npv);setStatus('npvStatus',npvStat,npvKind);$('npvExplain').textContent=npvDesc;
+ $('piVal').textContent=pi.toFixed(3);setStatus('piStatus',piStat,piKind);$('piExplain').textContent=piDesc;
+ let overall,kind;if(npv>0&&pi>1){overall='INVESTASI LAYAK. NPV positif dan PI lebih dari 1, sehingga investasi diperkirakan memberi nilai tambah. '+(ppOk?'Waktu pengembalian modal juga memenuhi batas yang ditentukan.': 'Namun, waktu pengembalian modal belum memenuhi target atau belum kembali dalam periode yang dihitung; pertimbangkan kembali risiko dan target waktunya.');kind='good';}
+ else if(npv===0&&pi===1){overall='INVESTASI IMPAS. NPV sama dengan 0 dan PI sama dengan 1. Investasi belum menunjukkan nilai tambah bersih berdasarkan asumsi yang dimasukkan.';kind='even';}
+ else{overall='INVESTASI TIDAK LAYAK berdasarkan kriteria NPV dan PI. Periksa kembali biaya investasi, perkiraan arus kas, dan tingkat keuntungan acuan sebelum mengambil keputusan.';kind='bad';}
+ const text=`<b class="${kind}">${overall}</b><br><br><b>Ringkasan:</b> PP: ${ppText}; NPV: ${rupiah(npv)} (${npvStat}); PI: ${pi.toFixed(3)} (${piStat}).<br><span class="muted">Kesimpulan ini berdasarkan data yang dimasukkan dan bukan jaminan hasil investasi.</span>`;
+ $('overall').innerHTML=text;$('summaryPage').innerHTML=text;$('results').classList.remove('hidden');lastSummary=text;
+}
+$('calculate').addEventListener('click',calculate);
+</script>
+</body></html>
