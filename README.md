@@ -1,2 +1,2 @@
-# TRIPPI-Princessmilia
+# TRIPPI
 Sistem Perhitungan Kelayakan Investasi 
